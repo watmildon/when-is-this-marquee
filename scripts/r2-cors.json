@@ -2,7 +2,7 @@
   "rules": [
     {
       "allowed": {
-        "origins": ["https://YOUR-GITHUB-USER.github.io"],
+        "origins": ["https://watmildon.github.io"],
         "methods": ["GET"]
       }
     }
