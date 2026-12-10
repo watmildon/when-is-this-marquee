@@ -1,0 +1,796 @@
+{
+ "about": "US theatrical re-releases missing from TMDB, merged into the film data by scripts/build_dataset.py. Each release cites where its date came from. date is YYYY-MM-DD, or YYYY when only the year is known (placed at July 1 and treated as limited). kind: wide or limited (special engagements, IMAX, Fathom events).",
+ "films": [
+  {
+   "tmdb": 11,
+   "title": "Star Wars",
+   "releases": [
+    {
+     "date": "1979-08-15",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Star-Wars-Ep-IV-A-New-Hope-(1977)"
+     ]
+    },
+    {
+     "date": "1981-04-10",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Star-Wars-Ep-IV-A-New-Hope-(1977)"
+     ]
+    },
+    {
+     "date": "1982-08-13",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Star-Wars-Ep-IV-A-New-Hope-(1977)",
+      "https://www.boxofficemojo.com/releasegroup/gr106385925/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 1891,
+   "title": "The Empire Strikes Back",
+   "releases": [
+    {
+     "date": "1981-07-31",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Star-Wars-Ep-V-The-Empire-Strikes-Back"
+     ]
+    },
+    {
+     "date": "1982-11-19",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Star-Wars-Ep-V-The-Empire-Strikes-Back",
+      "https://www.boxofficemojo.com/releasegroup/gr2378715653/"
+     ]
+    },
+    {
+     "date": "1997-02-21",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Star-Wars-Ep-V-The-Empire-Strikes-Back",
+      "https://www.boxofficemojo.com/releasegroup/gr2194166277/"
+     ]
+    },
+    {
+     "date": "2020-07-10",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3349238277/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 1892,
+   "title": "Return of the Jedi",
+   "releases": [
+    {
+     "date": "1985-03-29",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Star-Wars-Ep-VI-Return-of-the-Jedi-(1983)",
+      "https://www.boxofficemojo.com/releasegroup/gr655118853/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 578,
+   "title": "Jaws",
+   "releases": [
+    {
+     "date": "2015-06-21",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Jaws-(1975)"
+     ]
+    },
+    {
+     "date": "2020-06-19",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3651228165/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 840,
+   "title": "Close Encounters of the Third Kind",
+   "releases": [
+    {
+     "date": "1980-11-14",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr561140229/"
+     ]
+    },
+    {
+     "date": "2017-09-01",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Close-Encounters-of-the-Third-Kind",
+      "https://www.boxofficemojo.com/releasegroup/gr661803525/"
+     ]
+    },
+    {
+     "date": "2024-07-07",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3983102725/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 85,
+   "title": "Raiders of the Lost Ark",
+   "releases": [
+    {
+     "date": "1983-03-25",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr559895045/"
+     ]
+    },
+    {
+     "date": "2023-06-04",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Raiders-of-the-Lost-Ark-(1981)",
+      "https://www.boxofficemojo.com/releasegroup/gr3868807685/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 621,
+   "title": "Grease",
+   "releases": [
+    {
+     "date": "2010-07-08",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Grease",
+      "https://www.boxofficemojo.com/releasegroup/gr3390132741/"
+     ]
+    },
+    {
+     "date": "2018-04-08",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3406909957/"
+     ]
+    },
+    {
+     "date": "2020-07-31",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr145052165/"
+     ]
+    },
+    {
+     "date": "2023-05-14",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Grease",
+      "https://www.boxofficemojo.com/releasegroup/gr1518359045/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 9552,
+   "title": "The Exorcist",
+   "releases": [
+    {
+     "date": "2023-10-01",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Exorcist-The-(1973)",
+      "https://www.boxofficemojo.com/releasegroup/gr3617477125/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 770,
+   "title": "Gone with the Wind",
+   "releases": [
+    {
+     "date": "1941-01-17",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Gone-with-the-Wind"
+     ]
+    },
+    {
+     "date": "1947-08-21",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Gone-with-the-Wind"
+     ]
+    },
+    {
+     "date": "1954-06-03",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Gone-with-the-Wind"
+     ]
+    },
+    {
+     "date": "1961-03-10",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Gone-with-the-Wind"
+     ]
+    },
+    {
+     "date": "1974-09-18",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Gone-with-the-Wind"
+     ]
+    },
+    {
+     "date": "1989-02-03",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Gone-with-the-Wind",
+      "https://www.boxofficemojo.com/releasegroup/gr2722714117/"
+     ]
+    },
+    {
+     "date": "2019-02-28",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Gone-with-the-Wind",
+      "https://www.boxofficemojo.com/releasegroup/gr2689159685/"
+     ]
+    },
+    {
+     "date": "2024-04-07",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Gone-with-the-Wind",
+      "https://www.boxofficemojo.com/releasegroup/gr2056344069/"
+     ]
+    },
+    {
+     "date": "2026-10-10",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Gone-with-the-Wind",
+      "https://www.boxofficemojo.com/releasegroup/gr3058389765/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 630,
+   "title": "The Wizard of Oz",
+   "releases": [
+    {
+     "date": "1989-05-19",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr2619691525/"
+     ]
+    },
+    {
+     "date": "2002-01-04",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr2451919365/"
+     ]
+    },
+    {
+     "date": "2009-09-23",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Wizard-of-Oz-The-(1939)",
+      "https://www.boxofficemojo.com/releasegroup/gr2418364933/"
+     ]
+    },
+    {
+     "date": "2018-02-18",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Wizard-of-Oz-The-(1939)"
+     ]
+    },
+    {
+     "date": "2019-01-27",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr2535805445/",
+      "https://www.the-numbers.com/movie/Wizard-of-Oz-The-(1939)"
+     ]
+    },
+    {
+     "date": "2024-01-28",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr1687245317/",
+      "https://www.the-numbers.com/movie/Wizard-of-Oz-The-(1939)"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 62,
+   "title": "2001: A Space Odyssey",
+   "releases": [
+    {
+     "date": "2003-10-05",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr78008837/"
+     ]
+    },
+    {
+     "date": "2013-01-02",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/2001-A-Space-Odyssey-(1968)"
+     ]
+    },
+    {
+     "date": "2013-11-30",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/2001-A-Space-Odyssey-(1968)"
+     ]
+    },
+    {
+     "date": "2015-01-02",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3797766661/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 1924,
+   "title": "Superman",
+   "releases": [
+    {
+     "date": "2018-11-25",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr385438213/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 238,
+   "title": "The Godfather",
+   "releases": [
+    {
+     "date": "1997-03-21",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3107607045/"
+     ]
+    },
+    {
+     "date": "2017-06-04",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3174715909/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 756,
+   "title": "Fantasia",
+   "releases": [
+    {
+     "date": "1985-02-02",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Fantasia",
+      "https://www.boxofficemojo.com/releasegroup/gr2167624197/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 3170,
+   "title": "Bambi",
+   "releases": [
+    {
+     "date": "1957-07-03",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3714470405/"
+     ]
+    },
+    {
+     "date": "1966-03-25",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3529921029/"
+     ]
+    },
+    {
+     "date": "1975-06-20",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3546698245/"
+     ]
+    },
+    {
+     "date": "1982-06-04",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Bambi-(1942)",
+      "https://www.boxofficemojo.com/releasegroup/gr3496366597/"
+     ]
+    },
+    {
+     "date": "1988-07-15",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Bambi-(1942)",
+      "https://www.boxofficemojo.com/releasegroup/gr3513143813/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 11224,
+   "title": "Cinderella",
+   "releases": [
+    {
+     "date": "1965-06-09",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr2534298117/"
+     ]
+    },
+    {
+     "date": "1973-03-23",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr2483966469/"
+     ]
+    },
+    {
+     "date": "1981-12-18",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Cinderella-(1950)",
+      "https://www.boxofficemojo.com/releasegroup/gr2500743685/"
+     ]
+    },
+    {
+     "date": "2013-02-16",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Cinderella-(1950)"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 10693,
+   "title": "Peter Pan",
+   "releases": [
+    {
+     "date": "1982-12-17",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Peter-Pan-(1953)",
+      "https://www.boxofficemojo.com/releasegroup/gr1172656645/"
+     ]
+    },
+    {
+     "date": "2013-02-16",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Peter-Pan-(1953)"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 10340,
+   "title": "Lady and the Tramp",
+   "releases": [
+    {
+     "date": "1980-03-07",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Lady-and-the-Tramp",
+      "https://www.boxofficemojo.com/releasegroup/gr405885445/"
+     ]
+    },
+    {
+     "date": "1986-12-19",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Lady-and-the-Tramp",
+      "https://www.boxofficemojo.com/releasegroup/gr422662661/"
+     ]
+    },
+    {
+     "date": "2013-02-16",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Lady-and-the-Tramp"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 12230,
+   "title": "One Hundred and One Dalmatians",
+   "releases": [
+    {
+     "date": "1969",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3626914309/"
+     ]
+    },
+    {
+     "date": "1979",
+     "kind": "wide",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3643691525/"
+     ]
+    },
+    {
+     "date": "1985-12-20",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/101-Dalmatians-(1961)",
+      "https://www.boxofficemojo.com/releasegroup/gr3727577605/"
+     ]
+    },
+    {
+     "date": "1991-07-12",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/101-Dalmatians-(1961)",
+      "https://www.boxofficemojo.com/releasegroup/gr3744354821/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 433,
+   "title": "Mary Poppins",
+   "releases": [
+    {
+     "date": "1980-05-23",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Mary-Poppins",
+      "https://www.boxofficemojo.com/releasegroup/gr3878507013/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 9325,
+   "title": "The Jungle Book",
+   "releases": [
+    {
+     "date": "1984-07-27",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Jungle-Book-The-(1967)",
+      "https://www.boxofficemojo.com/releasegroup/gr2322289157/"
+     ]
+    },
+    {
+     "date": "1990-07-13",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Jungle-Book-The-(1967)",
+      "https://www.boxofficemojo.com/releasegroup/gr2339066373/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 11319,
+   "title": "The Rescuers",
+   "releases": [
+    {
+     "date": "1989-03-17",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Rescuers-The",
+      "https://www.boxofficemojo.com/releasegroup/gr4246098437/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 10948,
+   "title": "The Fox and the Hound",
+   "releases": [
+    {
+     "date": "1988-03-25",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Fox-and-the-Hound-The",
+      "https://www.boxofficemojo.com/releasegroup/gr3190313477/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 10020,
+   "title": "Beauty and the Beast",
+   "releases": [
+    {
+     "date": "2002-01-01",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Beauty-and-the-Beast-(1991)",
+      "https://www.boxofficemojo.com/releasegroup/gr141447685/"
+     ]
+    },
+    {
+     "date": "2002-06-21",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Beauty-and-the-Beast-(1991)"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 329,
+   "title": "Jurassic Park",
+   "releases": [
+    {
+     "date": "2018-09-16",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Jurassic-Park-(1993)",
+      "https://www.boxofficemojo.com/releasegroup/gr1983271429/"
+     ]
+    },
+    {
+     "date": "2020-06-19",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3668005381/"
+     ]
+    },
+    {
+     "date": "2023-08-25",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Jurassic-Park-(1993)",
+      "https://www.boxofficemojo.com/releasegroup/gr966611461/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 862,
+   "title": "Toy Story",
+   "releases": [
+    {
+     "date": "2020-11-06",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Toy-Story-(1995)",
+      "https://www.boxofficemojo.com/releasegroup/gr1386697221/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 927,
+   "title": "Gremlins",
+   "releases": [
+    {
+     "date": "2020-07-10",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3634450949/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 620,
+   "title": "Ghostbusters",
+   "releases": [
+    {
+     "date": "2019-10-06",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Ghostbusters-(1984)",
+      "https://www.boxofficemojo.com/releasegroup/gr2260750853/"
+     ]
+    },
+    {
+     "date": "2020-07-03",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3449901573/"
+     ]
+    },
+    {
+     "date": "2021-10-29",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Ghostbusters-(1984)",
+      "https://www.boxofficemojo.com/releasegroup/gr2091930117/"
+     ]
+    },
+    {
+     "date": "2024-10-18",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr2909164293/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 105,
+   "title": "Back to the Future",
+   "releases": [
+    {
+     "date": "2015-10-21",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr4047852037/"
+     ]
+    },
+    {
+     "date": "2020-07-31",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr782324229/"
+     ]
+    },
+    {
+     "date": "2026-10-21",
+     "kind": "wide",
+     "sources": [
+      "https://www.the-numbers.com/movie/Back-to-the-Future-(1985)",
+      "https://www.boxofficemojo.com/releasegroup/gr826692357/"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb": 948,
+   "title": "Halloween",
+   "releases": [
+    {
+     "date": "2020-07-10",
+     "kind": "limited",
+     "sources": [
+      "https://www.boxofficemojo.com/releasegroup/gr3466940933/"
+     ]
+    },
+    {
+     "date": "2020-10-30",
+     "kind": "limited",
+     "sources": [
+      "https://www.the-numbers.com/movie/Halloween-(1978)"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+# When is this marquee?
+
+Estimate when a photo of a movie theater was taken from the text on its marquee.
+
+You type what the sign says. Each line is matched against US film release dates
+(from TMDB), and the matches are combined into a probability distribution over the
+month the photo was taken. The result is a most-likely month plus 50% and 90% ranges.
+
+## How it works
+
+- **Matching** (`site/match.js`): each sign line (or the part of a line between
+  rating codes such as `R` or `PG-13`) is matched to film titles. The matcher
+  tolerates one-letter errors, run-together or split words, titles wrapped over
+  several lines, abbreviated titles ("STAR TREK"), sequel numbers
+  ("HARRY POTTER 3"), and lines that only name actors ("BARBRA STREISAND").
+  Candidates are weighted by text similarity and popularity. A rating on the sign
+  that matches the film's US certification, or a cast member named elsewhere on
+  the marquee, counts in a candidate's favour.
+- **Dating**: each candidate film adds a probability curve over the photo month.
+  The curve covers a short window before release (larger when the line says
+  "coming", "opens" or "starts"), a peak in the first months after release, a
+  tail for second-run and small-town theaters, a further peak for each later US
+  re-release (wide ones weigh more than limited or anniversary screenings), and a
+  small allowance for revivals. Each line is a mixture of its candidates plus a "not a film"
+  option, and the lines are multiplied together.
+- **Cues**: rating codes bound the date (PG-13 exists from July 1984, NC-17 from
+  1990, GP 1970–72, M 1968–70). A weekday with a date ("OPENS FRIDAY JUNE 1")
+  must fall on that weekday in the photo's year.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `site/` | Static site (plain HTML/JS, no build step). `match.js` is the shared logic. |
+| `site/data/films.json` | Generated film data. |
+| `scripts/tmdb.py` | Minimal TMDB client (stdlib only) with on-disk caching. |
+| `scripts/fetch_tmdb.py` | Fetches US releases month by month, then film details, into `data/raw/` (git-ignored). |
+| `scripts/build_dataset.py` | Filters and compacts `data/raw/` into `site/data/films.json`. |
+| `data/rereleases.json` | Hand-checked US re-release dates that TMDB lacks (Star Wars, Disney reissues, ...), each with a source link. Merged by the build. |
+| `data/eval/marquees.json` | Evaluation set: transcribed marquees with their source's photo year. |
+| `eval/run_eval.mjs` | Runs `match.js` over the evaluation set and reports accuracy. |
+
+## Running
+
+Requirements: Python 3.10+ and Node 18+. No packages to install.
+
+```sh
+# 1. TMDB "API Read Access Token" (v4) in one of:
+#    TMDB_TOKEN env, ./.tmdb-token, ~/.claude/.tmdb-token
+# 2. Fetch (cached and resumable; a full run from 1910 takes about 2 hours)
+python scripts/fetch_tmdb.py --from 1910
+# 3. Build the site data
+python scripts/build_dataset.py
+# 4. Evaluate
+node eval/run_eval.mjs --verbose
+# 5. Serve the site
+python -m http.server -d site 8000
+```
+
+## Known gaps
+
+- Adult films are excluded (TMDB `include_adult=false`), so marquees of adult
+  theaters (common in 1970s photos) cannot be matched.
+- Films with no US release on TMDB, such as Spanish-language films shown in US
+  border towns, are mostly missing.
+- TMDB misses many theatrical reissues, especially pre-1990 ones. `data/rereleases.json`
+  fills in the best-known ones; add more there.
+- Revivals that are not listed re-releases are treated as unlikely. A 1979 film on a 1987 marquee is scored as a
+  1979–80 photo unless the line is marked "not a film" or pinned.
+- Live events, closed theaters and non-film text usually give no date, but a
+  sign line that is one ordinary word which is also a film title ("HERE SOON",
+  "BARBERSHOP") is read as that film. Use "Not a film" on such lines.
+- TMDB's US date is sometimes later than when a small film actually played
+  regionally (e.g. *The Moneytree*, listed for April 1992).
+- Films with no TMDB votes are left out (`--min-votes`, default 1). They added
+  only coincidental matches in the evaluation.
+- `films.json` is about 11 MB (4.3 MB gzipped) for about 100,000 films, and
+  indexing it takes about a second and a few hundred MB of memory, so phones
+  may struggle. Serve it compressed.
+
+## Data
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.

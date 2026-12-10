@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When is this marquee?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>When is this marquee?</h1>
+    <p class="lede">Type what a movie theater marquee says. We match the titles against US release dates and estimate when the photo was taken.</p>
+  </header>
+
+  <main>
+    <section class="input">
+      <label for="marquee">Marquee text <span class="hint">one line per line of the sign; keep times, ratings and dates, they help</span></label>
+      <textarea id="marquee" rows="7" spellcheck="false" placeholder="THE UNTOUCHABLES&#10;SUN 12 PM&#10;TIMOTHY DALTON AS NEW JAMES BOND IN&#10;LIVING DAYLIGHTS"></textarea>
+      <div class="examples" id="examples"><span class="hint">Examples:</span></div>
+      <p id="status" class="status">Loading film data…</p>
+    </section>
+
+    <section id="result" class="result" hidden>
+      <div class="verdict">
+        <div class="range" id="range"></div>
+        <div class="sub" id="rangeSub"></div>
+      </div>
+      <figure class="chart">
+        <svg id="chart" role="img" aria-label="Probability of photo date by month"></svg>
+        <figcaption id="chartCaption"></figcaption>
+      </figure>
+      <div id="cues" class="cues"></div>
+      <h2>What we read</h2>
+      <ol id="lines" class="lines"></ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      <a href="https://www.themoviedb.org/">TMDB</a> ·
+      This product uses the TMDB API but is not endorsed or certified by TMDB.
+      Release dates are US theatrical or limited dates where TMDB has them.
+      <span id="dataInfo"></span>
+    </p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
