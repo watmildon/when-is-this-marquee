@@ -15,17 +15,32 @@ month the photo was taken. The result is a most-likely month plus 50% and 90% ra
   ("HARRY POTTER 3"), and lines that only name actors ("BARBRA STREISAND").
   Candidates are weighted by text similarity and popularity. A rating on the sign
   that matches the film's US certification, or a cast member named elsewhere on
-  the marquee, counts in a candidate's favour.
+  the marquee, counts in a candidate's favour. A number counts as a title ("1900",
+  "1941", "300") only when the sign quotes it, or it is the only number on its line
+  and is not a date, a price or shaped like a showtime ("730"), unless a rating
+  sits next to it ("300 R").
+- **Tune our guesses**: each line shows the film it was read as, with controls to
+  pick another candidate, search all films ("SABRINA 1954": a trailing year
+  narrows the search), mark it "not a film", or switch off a misread rating or date.
 - **Dating**: each candidate film adds a probability curve over the photo month.
   The curve covers a short window before release (larger when the line says
   "coming", "opens" or "starts"), a peak in the first months after release, a
-  tail for second-run and small-town theaters, a further peak for each later US
+  tail for second-run and small-town theaters (shorter for recent films and for
+  films that never went wide; platform releases peak at their wide date), a further peak for each later US
   re-release (wide ones weigh more than limited or anniversary screenings), and a
   small allowance for revivals. Each line is a mixture of its candidates plus a "not a film"
   option, and the lines are multiplied together.
 - **Cues**: rating codes bound the date (PG-13 exists from July 1984, NC-17 from
   1990, GP 1970–72, M 1968–70). A weekday with a date ("OPENS FRIDAY JUNE 1")
-  must fall on that weekday in the photo's year.
+  limits the photo to the few months before (or just after) a year in which that
+  date fell on that weekday, which is about one year in seven. Either kind of cue
+  can be switched off under "Tune our guesses" if it was misread.
+- **Your own date range** (optional): a two-ended year slider, 1910 to the current
+  year, for what you already know about the photo ("after 1950, before 1970").
+  Years outside it keep 2% weight, so a strong match on the sign can still win;
+  the page says so when most of the probability lands outside your range. On the
+  evaluation photos, a correct 20-year window raises the share with the right year
+  in the 90% range from 82% to 85%, and a decade to 87%.
 
 ## Layout
 

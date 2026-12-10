@@ -9,14 +9,27 @@
 <body>
   <header>
     <h1>When is this marquee?</h1>
-    <p class="lede">Type what a movie theater marquee says. We match the titles against US release dates and estimate when the photo was taken.</p>
+    <p class="lede" id="lede">Type what a movie theater marquee says, one line for each line of the sign. Keep the times, ratings and dates; they help. We match the titles against US release dates and estimate when the photo was taken.</p>
   </header>
 
   <main>
     <section class="input">
-      <label for="marquee">Marquee text <span class="hint">one line per line of the sign; keep times, ratings and dates, they help</span></label>
-      <textarea id="marquee" rows="7" spellcheck="false" placeholder="THE UNTOUCHABLES&#10;SUN 12 PM&#10;TIMOTHY DALTON AS NEW JAMES BOND IN&#10;LIVING DAYLIGHTS"></textarea>
+      <textarea id="marquee" aria-label="Marquee text" aria-describedby="lede" rows="7" spellcheck="false" placeholder="THE UNTOUCHABLES&#10;SUN 12 PM&#10;TIMOTHY DALTON AS NEW JAMES BOND IN&#10;LIVING DAYLIGHTS"></textarea>
       <div class="examples" id="examples"><span class="hint">Examples:</span></div>
+      <div class="when">
+        <div class="when-head">
+          <span class="label" id="whenLabel">Roughly when was the photo taken?</span>        </div>
+        <div class="when-row">
+          <div class="dual" role="group" aria-labelledby="whenLabel">
+            <div class="track"><div class="fill" id="whenFill"></div></div>
+            <input type="range" id="whenFrom" step="1" aria-label="Taken in or after year">
+            <input type="range" id="whenTo" step="1" aria-label="Taken in or before year">
+            <div class="ticks" id="whenTicks" aria-hidden="true"></div>
+          </div>
+          <output id="whenOut" for="whenFrom whenTo">Any time</output>
+          <button type="button" id="whenClear">Reset</button>
+        </div>
+      </div>
       <p id="status" class="status">Loading film data…</p>
     </section>
 
@@ -29,8 +42,7 @@
         <svg id="chart" role="img" aria-label="Probability of photo date by month"></svg>
         <figcaption id="chartCaption"></figcaption>
       </figure>
-      <div id="cues" class="cues"></div>
-      <h2>What we read</h2>
+      <h2>Tune our guesses</h2>
       <ol id="lines" class="lines"></ol>
     </section>
   </main>

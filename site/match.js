@@ -24,6 +24,21 @@ export const LAG = {
   reReleaseWeight: 0.5,         // relative weight of later US wide re-release dates
   limitedReReleaseWeight: 0.2,  // ... and of later limited ones (anniversary screenings)
   primaryPre: 0.03,             // extra pre-mass per month (k=-6..-1) when only a primary date is known
+  // Per-film run profiles: how fast a film left theaters (monthly decay from k = 3, and
+  // the month after which only the revival floor remains). Chosen by release era and
+  // breadth; see runProfile().
+  runs: {
+    limitedOnly: { decay: 0.6, months: 12 },  // never went wide (from limitedFrom on)
+    limitedFrom: 1990,
+    platformOpeningWeight: 0.3,               // limited opening before a wide date
+    reRelease: { decay: 0.6, months: 12 },    // reissues played a few weeks
+    eras: [                                    // wide releases, by first US date
+      { until: 1950, decay: 0.86, months: 48 },  // run-zone-clearance era: long subsequent runs
+      { until: 1980, decay: 0.84, months: 36 },  // neighborhood houses, drive-ins
+      { until: 1995, decay: 0.8, months: 30 },   // multiplexes, home video
+      { until: 9999, decay: 0.72, months: 24 },  // saturation releases, short video window
+    ],
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -82,6 +97,32 @@ const deletes1 = (t) => {
   for (let i = 0; i < t.length; i++) out.push(t.slice(0, i) + t.slice(i + 1));
   return out;
 };
+
+// Numbers on the sign that may be a film's title ("1900", "1941", "300"). Marquees are
+// full of numbers that are not titles (showtimes, prices, dates, phone numbers), so a
+// number counts only when the sign gives a reason to read it as one:
+//   - it is in quotes, which only titles get; or
+//   - it is the only number on the line, not part of a date ("DEC 19") or a price
+//     ("$3"), and either not shaped like a showtime or next to a rating ("300 R").
+// A showtime shape is one digit ("7"), or three or four digits reading 1:00-12:59 ("730").
+const isTimeLike = (n) => /^\d$/.test(n) || (/^\d{3,4}$/.test(n) && +n.slice(0, -2) >= 1 && +n.slice(0, -2) <= 12 && +n.slice(-2) <= 59);
+export function numberTitles(raw) {
+  const out = new Set();
+  // The 13 of PG-13 and the 17 of NC-17 are not numbers on the sign.
+  const toks = tokens(raw.replace(/\b(?:PG|NC)\s*-?\s*1[37]\b/gi, " "));
+  for (const m of raw.matchAll(/["“”]\s*([0-9][0-9 :/.½-]*?)\s*["“”]/g))
+    for (const t of tokens(m[1])) if (/^\d+$/.test(t)) out.add(t);
+  const nums = toks.filter((t) => /^\d+$/.test(t));
+  if (nums.length !== 1) return out; // several numbers: showtimes, prices, phone numbers
+  const n = nums[0];
+  if (n.startsWith("0")) return out;
+  const prev = toks[toks.indexOf(n) - 1] || "";
+  if (MONTHS[prev.slice(0, 3)] || WEEKDAYS[prev.slice(0, 3)]) return out; // "DEC 19", "FRI 19"
+  const up = raw.toUpperCase();
+  if (new RegExp(`\\$\\s*${n}\\b|\\b${n}\\s*(¢|CENTS?\\b|AM\\b|PM\\b|A\\.M|P\\.M)`).test(up)) return out;
+  if (!isTimeLike(n) || ratingOf(raw)) out.add(n);
+  return out;
+}
 
 // ---------------------------------------------------------------------------
 // Index.
@@ -166,12 +207,16 @@ export class FilmIndex {
       out.push(...(split || [t]));
     }
     out.joinedParts = new Set();
+    out.joinedTokens = new Set(); // the added joined forms
+    out.partOf = new Map(); // part -> its joined form
     const n = out.length;
     for (let i = 0; i + 1 < n; i++) {
       const j = out[i] + out[i + 1];
       if (out[i].length >= 3 && out[i + 1].length >= 3 && this.postings.has(j)) {
         out.push(j);
         out.joinedParts.add(out[i]).add(out[i + 1]).add(j);
+        out.joinedTokens.add(j);
+        out.partOf.set(out[i], j).set(out[i + 1], j);
       }
     }
     return out;
@@ -206,7 +251,8 @@ export class FilmIndex {
     }
     // At least one real title word must match: a film called "G" or "Showtime" is not
     // evidence when the sign says "RATED G" or "SHOWTIME 8 PM".
-    const words = new Set(toks.filter((t, i) => matchedFlags[i] && !NOISE.has(t) && !STOP.has(t) && !/^\d+$/.test(t))).size;
+    const numOK = lineToks.numTitle || new Set();
+    const words = new Set(toks.filter((t, i) => matchedFlags[i] && !NOISE.has(t) && !STOP.has(t) && (!/^\d+$/.test(t) || numOK.has(t)))).size;
     this.lastWords = words;
     if (!words) return 0;
     let recall = matchedW / totalW;
@@ -221,10 +267,14 @@ export class FilmIndex {
     // Precision: share of meaningful line tokens explained by the title.
     const titleSet = new Set(toks);
     let content = 0, explained = 0;
-    const joined = lineToks.joinedParts || new Set();
+    // A joined form ("ROBINHOOD" from "ROBIN HOOD") stands for its parts, so the same words
+    // are not counted twice: skip the joined form unless the title uses it, and skip the
+    // parts only when the title uses the joined form instead.
+    const joinedToks = lineToks.joinedTokens || new Set();
+    const partOf = lineToks.partOf || new Map();
     for (const t of lineToks) {
       const inTitle = titleSet.has(t) || (fuzzyMap.get(t) && fuzzyMap.get(t).some((x) => titleSet.has(x)));
-      if (!inTitle && joined.has(t)) continue;
+      if (!inTitle && (joinedToks.has(t) || titleSet.has(partOf.get(t)))) continue;
       if (!inTitle && (NOISE.has(t) || /^\d{1,2}$/.test(t) || /^\d{3,4}$/.test(t) && +t < 1300)) continue;
       content++;
       if (inTitle) explained++;
@@ -234,10 +284,13 @@ export class FilmIndex {
   }
 
   // Candidate films for one marquee line.
-  search(line, { limit = 15, minSim = 0.35 } = {}) {
+  // numbers: read every number as a possible title (a typed search, not a sign).
+  search(line, { limit = 15, minSim = 0.35, numbers = false } = {}) {
     const lineToks = this.repairTokens(tokens(line));
-    // A line with nothing but marquee boilerplate, numbers and stop words names no film.
-    if (!lineToks.some((t) => !NOISE.has(t) && !STOP.has(t) && !/^\d+$/.test(t))) return [];
+    lineToks.numTitle = numbers ? new Set(lineToks.filter((t) => /^\d+$/.test(t))) : numberTitles(line);
+    // A line with nothing but marquee boilerplate, numbers and stop words names no film,
+    // unless one of its numbers reads as a title.
+    if (!lineToks.numTitle.size && !lineToks.some((t) => !NOISE.has(t) && !STOP.has(t) && !/^\d+$/.test(t))) return [];
     const lineSet = new Set(lineToks);
     // fuzzyMap: vocab token -> line tokens it is a fuzzy match for (and reverse for precision)
     const fuzzyMap = new Map();
@@ -302,25 +355,42 @@ const MONTHS = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8,
 
 export function detectCues(text) {
   const up = text.toUpperCase();
+  const lineOf = (pos) => (up.slice(0, pos).match(/\n/g) || []).length;
   const cues = [];
-  if (/\bPG\s*-?\s*13\b/.test(up)) cues.push({ kind: "rating", code: "PG-13", from: monthIndex(1984, 7) });
-  if (/\bNC\s*-?\s*17\b/.test(up)) cues.push({ kind: "rating", code: "NC-17", from: monthIndex(1990, 9) });
-  if (/\bRATED\s+GP\b|\(GP\)|\bGP\b(?=\s*$)/m.test(up))
-    cues.push({ kind: "rating", code: "GP", from: monthIndex(1970, 1), to: monthIndex(1972, 2) });
-  if (/\bRATED\s+M\b|\(M\)/.test(up)) cues.push({ kind: "rating", code: "M", from: monthIndex(1968, 11), to: monthIndex(1970, 2) });
-  if (/\bPG\b(?!\s*-?\s*13)/.test(up)) cues.push({ kind: "rating", code: "PG", from: monthIndex(1972, 2) });
+  // One cue per rating code, remembering every line it appears on. `key` names the cue
+  // so the user can switch it off ("not a rating").
+  const rating = (re, cue) => {
+    const lines = [];
+    let m;
+    while ((m = re.exec(up))) if (!lines.includes(lineOf(m.index))) lines.push(lineOf(m.index));
+    if (lines.length) cues.push({ kind: "rating", key: `rating:${cue.code}`, lines, ...cue });
+  };
+  rating(/\bPG\s*-?\s*13\b/g, { code: "PG-13", from: monthIndex(1984, 7) });
+  rating(/\bNC\s*-?\s*17\b/g, { code: "NC-17", from: monthIndex(1990, 9) });
+  rating(/\bRATED\s+GP\b|\(GP\)|\bGP\b(?=\s*$)/gm, { code: "GP", from: monthIndex(1970, 1), to: monthIndex(1972, 2) });
+  rating(/\bRATED\s+M\b|\(M\)/g, { code: "M", from: monthIndex(1968, 11), to: monthIndex(1970, 2) });
+  rating(/\bPG\b(?!\s*-?\s*13)/g, { code: "PG", from: monthIndex(1972, 2) });
   // Weekday + month + day, e.g. "FRIDAY JUNE 1", "FRI 6/1"
   const wd = "(SUN|MON|TUE|WED|THU|FRI|SAT)[A-Z]*\\.?,?\\s+";
   const re1 = new RegExp(wd + "(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\\.?\\s+(\\d{1,2})\\b", "g");
   const re2 = new RegExp(wd + "(\\d{1,2})\\s*[/.-]\\s*(\\d{1,2})\\b", "g");
+  const weekday = (m, month, day) => {
+    const t = m[0].trim().replace(/\s+/g, " ");
+    cues.push({ kind: "weekday", key: `weekday:${t}`, lines: [lineOf(m.index)], weekday: WEEKDAYS[m[1]], month, day, text: t });
+  };
   let m;
-  while ((m = re1.exec(up))) cues.push({ kind: "weekday", weekday: WEEKDAYS[m[1]], month: MONTHS[m[2]], day: +m[3], text: m[0].trim() });
+  while ((m = re1.exec(up))) weekday(m, MONTHS[m[2]], +m[3]);
   while ((m = re2.exec(up))) {
     const mo = +m[2], d = +m[3];
-    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) cues.push({ kind: "weekday", weekday: WEEKDAYS[m[1]], month: mo, day: d, text: m[0].trim() });
+    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) weekday(m, mo, d);
   }
   return cues;
 }
+
+// Weight by months from the photo to the date on the sign: signs announce dates up to a
+// few months ahead, and may stay up a few weeks after.
+const WEEKDAY_LEAD = { "-1": 0.3, 0: 1, 1: 1, 2: 0.6, 3: 0.3 };
+const WEEKDAY_MISS = 0.02;
 
 function cueFactor(cue, i) {
   const y = GRID_START_YEAR + Math.floor(i / 12);
@@ -330,19 +400,25 @@ function cueFactor(cue, i) {
     return ok ? 1 : 0.02;
   }
   if (cue.kind === "weekday") {
-    // The date is usually in the current or next month relative to the photo.
+    // "OPENS FRIDAY DEC 19": the photo was taken shortly before (or just after) a Dec 19
+    // that fell on a Friday. That date falls on any given weekday only about one year in
+    // seven, so this is a strong cue. Months near no such date keep a small weight, as
+    // for ratings, in case the sign or its reading is wrong.
     const ok = (yy) => new Date(Date.UTC(yy, cue.month - 1, cue.day)).getUTCDay() === cue.weekday;
-    const near = mo === cue.month || mo % 12 === cue.month - 1 || (cue.month === 1 && mo === 12);
-    if (!near) return 0.3;
-    const yy = cue.month < mo ? y + 1 : y;
-    return ok(yy) ? 1 : 0.15;
+    let best = WEEKDAY_MISS;
+    for (const yy of [y - 1, y, y + 1]) {
+      const ahead = (yy - y) * 12 + (cue.month - mo); // months from the photo to the date
+      const w = WEEKDAY_LEAD[ahead];
+      if (w && ok(yy)) best = Math.max(best, w);
+    }
+    return best;
   }
   return 1;
 }
 
 // ---------------------------------------------------------------------------
 // Date model.
-function lagMass(k, { coming, primaryOnly }) {
+function lagMass(k, { coming, primaryOnly, run = { decay: LAG.decay, months: LAG.decayMonths } }) {
   if (k < -6) return 0;
   if (k < 0) {
     let p = primaryOnly ? LAG.primaryPre : 0;
@@ -350,8 +426,18 @@ function lagMass(k, { coming, primaryOnly }) {
     return p;
   }
   if (k < 3) return LAG.first[k] * (coming ? 0.6 : 1);
-  if (k <= LAG.decayMonths) return LAG.first[2] * Math.pow(LAG.decay, k - 2) * (coming ? 0.3 : 1);
+  if (k <= run.months) return LAG.first[2] * Math.pow(run.decay, k - 2) * (coming ? 0.3 : 1);
   return LAG.revivalFloor;
+}
+
+// How long a film's run lasted, from what we know about it.
+// TMDB's limited/wide labels are unreliable before about 1990, so older limited-only
+// films get their era's profile.
+function runProfile(film, th, primaryOnly) {
+  if (primaryOnly) return { decay: LAG.decay, months: LAG.decayMonths };
+  const y = Math.floor(th[0].ymd / 10000);
+  if (!th.some((d) => d.type === 3) && y >= LAG.runs.limitedFrom) return LAG.runs.limitedOnly;
+  return LAG.runs.eras.find((e) => y < e.until);
 }
 
 // p(photo month | film) over the grid, normalised.
@@ -362,7 +448,16 @@ export function filmTimeDensity(film, nBins, { coming = false } = {}) {
   const comps = [];
   const base = primaryOnly ? film.dates[0] : th[0];
   if (!base) return null;
-  comps.push({ m: base.month, w: 1 });
+  // Platform release: a limited opening, then wide within six months ("CHICAGO": Dec 27
+  // limited, Jan 24 wide). The run peaks at the wide date; the opening weighs less.
+  const wide = th.find((d) => d.type === 3);
+  const gap = wide ? wide.month - base.month : 0;
+  if (base.type === 2 && gap >= 1 && gap <= 6) {
+    comps.push({ m: base.month, w: LAG.runs.platformOpeningWeight, run: LAG.runs.limitedOnly });
+    comps.push({ m: wide.month, w: 1, run: runProfile(film, th, primaryOnly) });
+  } else {
+    comps.push({ m: base.month, w: 1, run: runProfile(film, th, primaryOnly) });
+  }
   // Later releases more than a year after the first: wide re-releases (TMDB or the
   // curated list in data/rereleases.json) and, at lower weight, limited ones such as
   // anniversary screenings. Dates within 6 months of the previous component are one run.
@@ -371,13 +466,13 @@ export function filmTimeDensity(film, nBins, { coming = false } = {}) {
     const w = d.type === 3 ? LAG.reReleaseWeight : LAG.limitedReReleaseWeight;
     const prev = comps[comps.length - 1];
     if (prev !== comps[0] && d.month - prev.m < 6) prev.w = Math.max(prev.w, w);
-    else comps.push({ m: d.month, w });
+    else comps.push({ m: d.month, w, run: LAG.runs.reRelease });
   }
   for (const c of comps) {
     let s = 0;
     const tmp = new Float64Array(nBins);
     for (let i = Math.max(0, c.m - 6); i < nBins; i++) {
-      tmp[i] = lagMass(i - c.m, { coming, primaryOnly });
+      tmp[i] = lagMass(i - c.m, { coming, primaryOnly, run: c.run });
       s += tmp[i];
     }
     if (s > 0) for (let i = 0; i < nBins; i++) out[i] += (c.w * tmp[i]) / s;
@@ -412,11 +507,14 @@ function noneProb(best) {
 // ---------------------------------------------------------------------------
 // Main entry point.
 // overrides: { ["line.segment"]: { text, pin: filmId } | { text, ignore: true } }
-export function analyze(index, text, { overrides = {}, endYear = new Date().getUTCFullYear() + 1, cues: cueOverride } = {}) {
+export const RANGE_OUTSIDE = 0.02; // weight of a month outside the user's date range
+export function analyze(index, text, { overrides = {}, endYear = new Date().getUTCFullYear() + 1, cues: cueOverride, range, ignoreCues = [] } = {}) {
   const nBins = monthIndex(endYear, 12) + 1;
   const lines = text.split(/\r?\n/).map((s) => s.trim());
   const allToks = new Set(tokens(text));
-  const cues = cueOverride || detectCues(text);
+  // ignoreCues: cue keys the user marked as misread ("not a rating", "not a date").
+  const cues = (cueOverride || detectCues(text)).map((c) => ({ ...c, ignored: ignoreCues.includes(c.key) }));
+  const ignoredRatings = new Set(cues.filter((c) => c.ignored && c.kind === "rating").map((c) => normRating(c.code)));
   const logPost = new Float64Array(nBins);
   const U = 1 / nBins;
   const lineResults = [];
@@ -437,6 +535,8 @@ export function analyze(index, text, { overrides = {}, endYear = new Date().getU
       if (!s.rating) s.rating = ratingOf(next.seg);
       if (next.coming) s.coming = true;
     }
+    // A code the user says is not a rating should not favour films with that rating either.
+    if (ignoredRatings.has(s.rating)) s.rating = "";
   });
 
   segments.forEach(({ seg: line, ln, si, coming, rating, merged }) => {
@@ -491,7 +591,14 @@ export function analyze(index, text, { overrides = {}, endYear = new Date().getU
     lr.candidates = cands;
   });
 
-  for (const cue of cues) for (let i = 0; i < nBins; i++) logPost[i] += Math.log(cueFactor(cue, i));
+  for (const cue of cues) if (!cue.ignored) for (let i = 0; i < nBins; i++) logPost[i] += Math.log(cueFactor(cue, i));
+
+  // The user's own rough idea of the date ("after 1950, before 1970"), as month indexes.
+  // Months outside keep a little weight, so strong sign evidence can still overrule a wrong guess.
+  if (range && (range.from != null || range.to != null)) {
+    const lo = range.from ?? 0, hi = range.to ?? nBins - 1, out = Math.log(RANGE_OUTSIDE);
+    for (let i = 0; i < nBins; i++) if (i < lo || i > hi) logPost[i] += out;
+  }
 
   // Normalise.
   let mx = -Infinity;
@@ -514,7 +621,7 @@ export function analyze(index, text, { overrides = {}, endYear = new Date().getU
     for (const c of lr.candidates) delete c.dens;
   }
 
-  const informative = lineResults.some((lr) => lr.candidates.length && !lr.ignored) || cues.length > 0;
+  const informative = lineResults.some((lr) => lr.candidates.length && !lr.ignored) || cues.some((c) => !c.ignored);
   return {
     nBins,
     posterior: post,

@@ -1,5 +1,5 @@
 // Score the matcher against data/eval/marquees.json.
-// Usage: node eval/run_eval.mjs [--verbose] [--data site/data/films.json]
+// Usage: node eval/run_eval.mjs [--verbose] [--data site/data/films.json] [--set data/eval/marquees.json]
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -12,7 +12,8 @@ const dataPath = args.includes("--data") ? args[args.indexOf("--data") + 1] : re
 
 const data = JSON.parse(readFileSync(dataPath, "utf8"));
 const index = new FilmIndex(data);
-const evalSet = JSON.parse(readFileSync(resolve(root, "data/eval/marquees.json"), "utf8"));
+const setPath = args.includes("--set") ? args[args.indexOf("--set") + 1] : resolve(root, "data/eval/marquees.json");
+const evalSet = JSON.parse(readFileSync(setPath, "utf8"));
 
 const norm = (s) => tokens(s).filter((t) => !["THE", "A", "AN"].includes(t)).join(" ");
 const fmt = (s) => (s.from === s.to ? monthLabel(s.from) : `${monthLabel(s.from)}..${monthLabel(s.to)}`);
@@ -30,7 +31,8 @@ for (const item of evalSet.items) {
   let found = 0, inDb = 0;
   for (const [title, year] of item.expect || []) {
     const want = norm(title);
-    const near = (f) => f.dates.some((d) => Math.abs(Math.floor(d.ymd / 10000) - year) <= 1);
+    // A null year (titles read blind from the photo) accepts any release of that title.
+    const near = (f) => year == null || f.dates.some((d) => Math.abs(Math.floor(d.ymd / 10000) - year) <= 1);
     const titleOk = (f) => norm(f.title) === want || f.alt.some((a) => norm(a) === want);
     if (index.films.some((f) => titleOk(f) && near(f))) inDb++;
     if (matched.some((f) => titleOk(f) && near(f))) found++;
