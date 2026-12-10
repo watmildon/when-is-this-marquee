@@ -104,14 +104,23 @@ function initWhen() {
   updateWhen();
 }
 
+// The film data lives outside the repository (TMDB data is not ours to republish in bulk):
+// the published site loads it from the address in <meta name="films-data">; a local copy
+// (served from localhost, or the page opened as a file) uses docs/data/films.json.
+function dataUrl() {
+  const local = ["localhost", "127.0.0.1", "[::1]", ""].includes(location.hostname);
+  const meta = document.querySelector('meta[name="films-data"]');
+  return (!local && meta && meta.content) || "data/films.json";
+}
+
 async function load() {
   const t0 = performance.now();
-  const res = await fetch("data/films.json");
+  const res = await fetch(dataUrl());
   if (!res.ok) throw new Error(`film data HTTP ${res.status}`);
   const data = await res.json();
   index = new FilmIndex(data);
   $("status").textContent = "";
-  $("dataInfo").textContent = `${index.N.toLocaleString()} films, data built ${data.built}.`;
+  $("dataInfo").textContent = `${index.N.toLocaleString()} films, TMDB data from ${data.fetched || data.built}.`;
   console.info(`index ready in ${Math.round(performance.now() - t0)} ms`);
   run();
 }

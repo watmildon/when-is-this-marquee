@@ -173,3 +173,6 @@ footer a { color: inherit; }
 .lines .find li button:hover, .lines .find li button:focus-visible { background: var(--accent-soft); outline: none; }
 .lines .find .y, .lines .find .c { color: var(--muted); }
 .lines .find li.none { color: var(--muted); font-style: italic; font-size: 0.85rem; padding: 4px 6px; }
+/* TMDB's terms ask for its logo, less prominent than this site's own name. */
+footer .tmdb { display: inline-block; margin-right: 6px; vertical-align: middle; }
+footer .tmdb img { height: 1.8em; display: block; }

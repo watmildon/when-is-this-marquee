@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>When is this marquee?</title>
+  <!-- Where the published site loads the film data from (Cloudflare R2). Set by
+       scripts/publish_data.py. When the page is served from localhost it uses
+       data/films.json instead, as written by scripts/build_dataset.py. -->
+  <meta name="films-data" content="data/films.json">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -50,8 +54,8 @@
 
   <footer>
     <p>
-      <a href="https://www.themoviedb.org/">TMDB</a> ·
-      This product uses the TMDB API but is not endorsed or certified by TMDB.
+      <a class="tmdb" href="https://www.themoviedb.org/"><img src="tmdb-logo.svg" alt="TMDB"></a>
+      This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
       Release dates are US theatrical or limited dates where TMDB has them.
       <span id="dataInfo"></span>
       Ticket icon from <a href="https://github.com/waysidemapping/pinhead">Pinhead</a> (public domain).

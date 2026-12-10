@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {
+      "allowed": {
+        "origins": ["https://YOUR-GITHUB-USER.github.io"],
+        "methods": ["GET"]
+      }
+    }
+  ]
+}

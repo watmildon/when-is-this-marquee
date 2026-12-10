@@ -128,17 +128,23 @@ export function numberTitles(raw) {
 // Index.
 export class FilmIndex {
   constructor(data) {
-    // data.films: array of [id, title, altTitles[], dates[[yyyymmdd, type]], cert, votes, cast[], runtime]
+    // v2 (scripts/build_dataset.py compact()): data.names is a shared cast-name table and
+    //   data.films holds [id, title, altTitles[], dates[yyyymmddT], cert, votes, castIndexes[], part?]
+    // v1: [id, title, altTitles[], dates[[yyyymmdd, type]], cert, votes, cast[], runtime, part?]
+    const v2 = data.v >= 2;
+    const date = v2 ? (n) => [Math.floor(n / 10), n % 10] : (pair) => pair;
     this.films = data.films.map((f) => ({
       id: f[0],
       title: f[1],
       alt: f[2] || [],
-      dates: (f[3] || []).map(([d, t]) => ({ ymd: d, type: t, month: ymdToMonth(d) })),
+      dates: (f[3] || []).map((x) => {
+        const [d, t] = date(x);
+        return { ymd: d, type: t, month: ymdToMonth(d) };
+      }),
       cert: f[4] || "",
       votes: f[5] || 0,
-      cast: f[6] || [],
-      runtime: f[7] || 0,
-      part: f[8] || 0, // position within a TMDB collection (sequel number), 0 if none
+      cast: v2 ? (f[6] || []).map((i) => data.names[i]) : f[6] || [],
+      part: (v2 ? f[7] : f[8]) || 0, // position within a TMDB collection (sequel number), 0 if none
     }));
     this.postings = new Map(); // token -> Int32 film indexes
     this.df = new Map();

@@ -1,8 +1,9 @@
-"""Build site/data/films.json from the TMDB cache in data/raw/.
+"""Build docs/data/films.json from the TMDB cache in data/raw/.
 
 Keeps films that could plausibly appear on a US marquee:
-  - has at least --min-votes TMDB votes (default 1; unvoted films are mostly
-    festival-only or mis-entered, and only add coincidental matches)
+  - has at least --min-votes TMDB votes (default 3; films with fewer are mostly
+    festival-only or mis-entered, add mostly coincidental matches, and cutting them
+    shrinks the download by about a third with no measurable loss on the evaluation sets)
   - not a short (runtime >= 40 min, or unknown)
   - has a US theatrical (3) or limited (2) release date, or
   - is US-origin with no US release entries at all (older films), not a TV movie,
@@ -10,9 +11,11 @@ Keeps films that could plausibly appear on a US marquee:
   - has only a US premiere (1) date, is not a TV movie, runtime >= 60, votes >= 10
     (premiere date used, type 1).
 
-Record layout (array per film, to keep the file small):
-  [tmdb_id, title, [alt titles], [[yyyymmdd, type], ...], us_cert, vote_count, [top cast], runtime,
-   collection_position (optional: 1-based position in a TMDB collection of 2+ kept films)]
+Written layout (v2; see compact()): {"names": [cast name, ...], "films": [record, ...]} with
+  record = [tmdb_id, title, [alt titles], [yyyymmddT, ...], us_cert, vote_count,
+            [index into names, ...], collection_position (optional: 1-based position in a
+            TMDB collection of 2+ kept films)]
+where T is the release type (0 primary, 1 premiere, 2 limited, 3 theatrical).
 """
 
 from __future__ import annotations
@@ -29,7 +32,7 @@ from tmdb import REPO  # noqa: E402
 
 RAW = REPO / "data" / "raw"
 REREL = REPO / "data" / "rereleases.json"
-OUT = REPO / "site" / "data" / "films.json"
+OUT = REPO / "docs" / "data" / "films.json"
 LATIN = re.compile(r"^[\x20-\x7e -ɏ‘-”]+$")
 
 
@@ -127,15 +130,37 @@ def number_collections(films):
             del f[8]
 
 
+def compact(films):
+    """The written layout (v2): cast names go into one shared table, most common first so
+    they get short numbers, and each film lists numbers into it; each date [yyyymmdd, type]
+    becomes one number yyyymmddT; runtime, which the site does not use, is dropped."""
+    freq = {}
+    for f in films:
+        for name in f[6]:
+            freq[name] = freq.get(name, 0) + 1
+    names = sorted(freq, key=lambda s: (-freq[s], s))
+    num = {s: i for i, s in enumerate(names)}
+    out = []
+    for f in films:
+        rec = [f[0], f[1], f[2], [d * 10 + t for d, t in f[3]], f[4], f[5], [num[s] for s in f[6]]]
+        if len(f) > 8:
+            rec.append(f[8])
+        out.append(rec)
+    return names, out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=OUT)
-    ap.add_argument("--min-votes", type=int, default=1, help="drop films with fewer TMDB votes (0 keeps all)")
+    ap.add_argument("--min-votes", type=int, default=3, help="drop films with fewer TMDB votes (0 keeps all)")
     args = ap.parse_args()
     films = []
     n = 0
+    oldest = None  # TMDB's terms limit how long its data may be kept, so record when it was fetched
     for p in sorted((RAW / "movie").rglob("*.json")):
         n += 1
+        mtime = p.stat().st_mtime
+        oldest = mtime if oldest is None else min(oldest, mtime)
         r = record(json.loads(p.read_text(encoding="utf-8")), args.min_votes)
         if r:
             films.append(r)
@@ -143,12 +168,15 @@ def main():
     number_collections(films)
     films.sort(key=lambda r: (r[3][0][0], r[0]))
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    names, packed = compact(films)
     payload = {
-        "v": 1,
+        "v": 2,
         "built": dt.date.today().isoformat(),
+        "fetched": dt.date.fromtimestamp(oldest).isoformat() if oldest else None,
         "source": "TMDB",
-        "fields": ["id", "title", "alt", "dates", "cert", "votes", "cast", "runtime", "collection_position?"],
-        "films": films,
+        "fields": ["id", "title", "alt", "dates", "cert", "votes", "cast", "collection_position?"],
+        "names": names,
+        "films": packed,
     }
     args.out.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"read {n} details, kept {len(films)} films, added {n_rerel} curated re-release dates -> {args.out.relative_to(REPO)} ({args.out.stat().st_size/1e6:.1f} MB)")

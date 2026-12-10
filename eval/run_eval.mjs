@@ -1,14 +1,14 @@
 // Score the matcher against data/eval/marquees.json.
-// Usage: node eval/run_eval.mjs [--verbose] [--data site/data/films.json] [--set data/eval/marquees.json]
+// Usage: node eval/run_eval.mjs [--verbose] [--data docs/data/films.json] [--set data/eval/marquees.json]
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { FilmIndex, analyze, monthIndex, monthLabel, tokens } from "../site/match.js";
+import { FilmIndex, analyze, monthIndex, monthLabel, tokens } from "../docs/match.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const verbose = args.includes("--verbose");
-const dataPath = args.includes("--data") ? args[args.indexOf("--data") + 1] : resolve(root, "site/data/films.json");
+const dataPath = args.includes("--data") ? args[args.indexOf("--data") + 1] : resolve(root, "docs/data/films.json");
 
 const data = JSON.parse(readFileSync(dataPath, "utf8"));
 const index = new FilmIndex(data);

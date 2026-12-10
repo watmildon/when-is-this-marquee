@@ -8,7 +8,7 @@ month the photo was taken. The result is a most-likely month plus 50% and 90% ra
 
 ## How it works
 
-- **Matching** (`site/match.js`): each sign line (or the part of a line between
+- **Matching** (`docs/match.js`): each sign line (or the part of a line between
   rating codes such as `R` or `PG-13`) is matched to film titles. The matcher
   tolerates one-letter errors, run-together or split words, titles wrapped over
   several lines, abbreviated titles ("STAR TREK"), sequel numbers
@@ -46,13 +46,16 @@ month the photo was taken. The result is a most-likely month plus 50% and 90% ra
 
 | Path | What |
 |---|---|
-| `site/` | Static site (plain HTML/JS, no build step). `match.js` is the shared logic. |
-| `site/data/films.json` | Generated film data. |
+| `docs/` | Static site served by GitHub Pages (plain HTML/JS, no build step). `match.js` is the shared logic. |
+| `docs/data/films.json` | Generated film data (git-ignored; published to Cloudflare R2). |
 | `scripts/tmdb.py` | Minimal TMDB client (stdlib only) with on-disk caching. |
 | `scripts/fetch_tmdb.py` | Fetches US releases month by month, then film details, into `data/raw/` (git-ignored). |
-| `scripts/build_dataset.py` | Filters and compacts `data/raw/` into `site/data/films.json`. |
+| `scripts/build_dataset.py` | Filters and compacts `data/raw/` into `docs/data/films.json`. |
+| `scripts/publish_data.py` | Uploads the film data to R2 and points `docs/index.html` at it. |
+| `scripts/r2-cors.json` | CORS policy for the R2 bucket (set your GitHub Pages origin). |
 | `data/rereleases.json` | Hand-checked US re-release dates that TMDB lacks (Star Wars, Disney reissues, ...), each with a source link. Merged by the build. |
 | `data/eval/marquees.json` | Evaluation set: transcribed marquees with their source's photo year. |
+| `data/eval/marquees_batch2.json` | Second, larger evaluation set, transcribed blind (run with `--set`). |
 | `eval/run_eval.mjs` | Runs `match.js` over the evaluation set and reports accuracy. |
 
 ## Running
@@ -68,9 +71,45 @@ python scripts/fetch_tmdb.py --from 1910
 python scripts/build_dataset.py
 # 4. Evaluate
 node eval/run_eval.mjs --verbose
-# 5. Serve the site
-python -m http.server -d site 8000
+# 5. Serve the site (from localhost it loads docs/data/films.json)
+python -m http.server -d docs 8000
 ```
+
+## Publishing
+
+The site is served by GitHub Pages from `docs/` on the main branch (Settings →
+Pages → Deploy from a branch → `main`, `/docs`). The film data is not in the
+repository: it is uploaded to a Cloudflare R2 bucket, and the published page
+loads it from the address in `<meta name="films-data">` in `docs/index.html`.
+
+One-time R2 setup (Wrangler, Cloudflare's CLI, run with `npx`):
+
+```sh
+npx wrangler login
+npx wrangler r2 bucket create <bucket>
+# Connect a custom domain on a Cloudflare zone in the same account; r2.dev is
+# rate-limited and meant for development only.
+npx wrangler r2 bucket domain add <bucket> --domain <data.example.com> --zone-id <zone id>
+# Edit scripts/r2-cors.json to your GitHub Pages origin first.
+npx wrangler r2 bucket cors set <bucket> --file scripts/r2-cors.json
+```
+
+Each data release:
+
+```sh
+python scripts/build_dataset.py
+python scripts/publish_data.py --bucket <bucket> --base-url https://<data.example.com>
+# then commit docs/index.html, whose films-data now names the new file
+```
+
+Each release is uploaded gzipped under a new name (`films-<date>.json`), so it
+can be cached for a year. TMDB's API terms allow keeping its data for at most
+six months, so re-fetch, rebuild and republish within six months of the date
+shown in the page footer, and delete the previous file from the bucket (the
+publish script prints the command).
+
+TMDB's terms also ask for its logo next to the notice: `docs/tmdb-logo.svg` is
+TMDB's own logo, from <https://www.themoviedb.org/about/logos-attribution>.
 
 ## Known gaps
 
@@ -87,12 +126,13 @@ python -m http.server -d site 8000
   "BARBERSHOP") is read as that film. Use "Not a film" on such lines.
 - TMDB's US date is sometimes later than when a small film actually played
   regionally (e.g. *The Moneytree*, listed for April 1992).
-- Films with no TMDB votes are left out (`--min-votes`, default 1). They added
-  only coincidental matches in the evaluation.
-- `films.json` is about 11 MB (4.3 MB gzipped) for about 100,000 films, and
-  indexing it takes about a second and a few hundred MB of memory, so phones
-  may struggle. Serve it compressed.
+- Films with fewer than 3 TMDB votes are left out (`--min-votes`). They added
+  mostly coincidental matches, and leaving them out made no measurable
+  difference on either evaluation set.
+- `films.json` is about 6.6 MB (2.7 MB gzipped) for about 69,000 films, and
+  indexing it takes about a second and a few hundred MB of memory, so older
+  phones may struggle.
 
 ## Data
 
-This product uses the TMDB API but is not endorsed or certified by TMDB.
+This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.

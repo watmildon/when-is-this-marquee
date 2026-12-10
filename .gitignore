@@ -20,6 +20,9 @@ GEMINI.md
 
 # Downloaded / generated data
 data/raw/
+# Film data built from TMDB: published to Cloudflare R2, not kept in the repository
+# (TMDB's terms limit redistributing its data and keeping it longer than six months).
+docs/data/
 data/cache/
 data/eval/images/
 
