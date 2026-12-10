@@ -9,6 +9,10 @@
   --band90: #f6e3dd;
   --band50: #e9b7a9;
   --ok: #2f6f4f;
+  --sign: #26201c;      /* marquee sign behind the title */
+  --sign-fg: #fff6e3;
+  --bulb: #f2b544;      /* chaser lights */
+  --track: #eee8dc;     /* letter-board tracks behind the text box lines */
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -23,6 +27,10 @@
     --band90: #3a2622;
     --band50: #6b3a2f;
     --ok: #7cc79e;
+    --sign: #2a2530;
+    --sign-fg: #fff6e3;
+    --bulb: #e0a43c;
+    --track: #29272e;
   }
 }
 * { box-sizing: border-box; }
@@ -30,15 +38,36 @@ body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.45; }
 header, main, footer { max-width: 860px; margin: 0 auto; padding: 0 20px; }
 header { padding-top: 32px; }
 h1 { font-size: 1.9rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+
+/* The title as a marquee: a dark sign framed by a ring of bulbs. */
+.sign {
+  display: inline-block; position: relative; margin: 0 0 16px;
+  padding: 16px 26px; border-radius: 10px; background: var(--sign);
+}
+.sign::before {
+  content: ""; position: absolute; inset: 6px; border-radius: 6px; pointer-events: none;
+  border: 4px dotted var(--bulb); filter: drop-shadow(0 0 3px var(--bulb));
+}
+.sign h1 {
+  margin: 0; color: var(--sign-fg); font-size: 1.55rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
 h2 { font-size: 1rem; margin: 28px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .lede { margin: 0 0 20px; color: var(--muted); max-width: 60ch; }
 .hint { color: var(--muted); font-weight: normal; font-size: 0.85rem; }
 label { display: block; font-weight: 600; margin-bottom: 6px; }
 textarea {
-  width: 100%; font: 600 1.05rem/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  width: 100%; font: 600 1.05rem/26px ui-monospace, "Cascadia Mono", Consolas, monospace;
   text-transform: uppercase; letter-spacing: 0.04em;
   padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--card); color: var(--fg); resize: vertical;
+  /* Letter-board tracks: a faint rule under each line of text, scrolling with it.
+     Whole-pixel tiles (26px, the line height) so the rules do not shimmer while the box
+     is resized; a fractional line height made the browser re-round them on every frame. */
+  background-image: linear-gradient(to bottom, transparent 24px, var(--track) 24px);
+  background-size: 100% 26px;
+  background-position: 0 12px;
+  background-attachment: local;
 }
 textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .examples { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

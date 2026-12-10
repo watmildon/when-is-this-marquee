@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 15">
+  <!-- "ticket" from Pinhead (https://github.com/waysidemapping/pinhead), CC0 public domain. -->
+  <style>path { fill: #b4351f; } @media (prefers-color-scheme: dark) { path { fill: #ef7a5f; } }</style>
+  <!-- Tilted 30 degrees, and scaled to 84% so the corners stay inside the 15x15 box. -->
+  <path transform="rotate(-30 7.5 7.5) translate(7.5 7.5) scale(0.84) translate(-7.5 -7.5)" d="M15 12L0 12C0 12 0 9 0 9C2 9 2 6 0 6C0 6 0 3 0 3C0 3 15 3 15 3L15 6C13 6 13 9 15 9zM12 10C12 10 12 5 12 5L3 5L3 10C3 10 12 10 12 10zM11 9L4 9L4 6L11 6L11 9z"/>
+</svg>
