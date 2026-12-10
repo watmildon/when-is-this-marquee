@@ -40,3 +40,6 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+
+# Wrangler (Cloudflare CLI) local state
+.wrangler/
