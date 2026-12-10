@@ -408,9 +408,20 @@ function drawChart(r, range) {
   for (let i = lo; i <= hi; i++) {
     const p = r.posterior[i];
     if (p <= 0) continue;
-    parts.push(`<rect class="bar" x="${(i - lo) * bw + bw * 0.15}" y="${y(p)}" width="${Math.max(1, bw * 0.7)}" height="${H - padB - y(p)}"><title>${fmtMonth(i)}: ${(p * 100).toFixed(1)}%</title></rect>`);
+    // Each bar fills its month, from one tick to the next; a hairline gap keeps
+    // neighbouring bars apart when months are wide enough.
+    const gap = bw >= 4 ? 1 : 0;
+    parts.push(`<rect class="bar" x="${(i - lo) * bw + gap / 2}" y="${y(p)}" width="${Math.max(1, bw - gap)}" height="${H - padB - y(p)}"><title>${fmtMonth(i)}: ${(p * 100).toFixed(1)}%</title></rect>`);
   }
   parts.push(`<line class="axis" x1="0" x2="${W}" y1="${H - padB}" y2="${H - padB}"/>`);
+  // Tick marks under the axis at the start of each month (the left edge of its bar), longer
+  // at the start of each year. Month ticks are dropped when months are too narrow to tell apart.
+  const ax = H - padB;
+  for (let i = lo; i <= hi + 1; i++) {
+    const x = (i - lo) * bw;
+    if (i % 12 === 0) parts.push(`<line class="tick year" x1="${x}" x2="${x}" y1="${ax}" y2="${ax + 6}"/>`);
+    else if (bw >= 3) parts.push(`<line class="tick" x1="${x}" x2="${x}" y1="${ax}" y2="${ax + 3}"/>`);
+  }
   const step = n > 240 ? 120 : n > 120 ? 60 : n > 60 ? 24 : 12;
   for (let i = lo; i <= hi; i++) {
     if (i % step === 0) parts.push(`<text x="${(i - lo) * bw}" y="${H - 5}">${GRID_START_YEAR + i / 12}</text>`);

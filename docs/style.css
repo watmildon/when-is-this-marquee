@@ -135,6 +135,8 @@ textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .chart .b90 { fill: var(--band90); }
 .chart .b50 { fill: var(--band50); }
 .chart .axis { stroke: var(--line); }
+.chart .tick { stroke: var(--muted); stroke-width: 1; opacity: 0.5; shape-rendering: crispEdges; }
+.chart .tick.year { opacity: 0.9; }
 .chart text { fill: var(--muted); font-size: 11px; }
 
 .cue-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
